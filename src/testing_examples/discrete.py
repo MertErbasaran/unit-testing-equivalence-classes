@@ -29,7 +29,7 @@ def calculate_grade(score: float) -> str:
         raise ValueError(f"Score must be between 0 and 100, got {score}")
     if score >= 90:
         return "A"
-    if score > 80:
+    if score >= 80:            # Fehler es muss >= sein (davor >), weil es sonst die 80 nicht zu B gehört sondern C
         return "B"
     if score >= 70:
         return "C"
