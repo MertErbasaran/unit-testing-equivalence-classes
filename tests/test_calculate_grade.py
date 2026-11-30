@@ -65,3 +65,15 @@ def test_calculate_grade_boundary(score: float, expected: str) -> None:
 def test_calculate_grade_boundary_outside_range_raises(score: float) -> None:
     with pytest.raises(ValueError):
         calculate_grade(score)
+
+# Schritt 4: Sonderwerte
+
+
+def test_calculate_grade_negative_zero_is_f() -> None:
+    assert calculate_grade(-0.0) == "F"
+
+
+@pytest.mark.parametrize("score", [math.inf, -math.inf])
+def test_calculate_grade_infinity_raises(score: float) -> None:
+    with pytest.raises(ValueError):
+        calculate_grade(score)
