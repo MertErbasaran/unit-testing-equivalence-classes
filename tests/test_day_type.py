@@ -5,12 +5,13 @@ Offene Fragen (im Docstring von day_type nicht festgelegt, daher nicht getestet)
     - Gilt "Groß- und Kleinschreibung spielen keine Rolle" auch für Nicht-ASCII-Buchstaben,
       z. B. "FRİDAY" mit türkischem İ? .lower() ergibt dann nicht "friday".
 """
+
 import pytest
 
 from testing_examples.discrete import day_type
 
-
 # Schritt 1: Äquivalenzklassen, ein Repräsentant pro Klasse
+
 
 @pytest.mark.parametrize(
     ("day", "expected"),
@@ -23,7 +24,9 @@ from testing_examples.discrete import day_type
 def test_day_type_class(day: str, expected: str) -> None:
     assert day_type(day) == expected
 
+
 # Schritt 2 und 3: Grenzen, je knapp daneben / genau darauf / knapp daneben
+
 
 @pytest.mark.parametrize(
     ("day", "expected"),
@@ -70,7 +73,9 @@ def test_day_type_boundary_whitespace_is_invalid(day: str) -> None:
 def test_day_type_empty_string_is_invalid() -> None:
     assert day_type("") == "invalid"
 
+
 # Schritt 4: Sonderwerte
+
 
 @pytest.mark.parametrize("day", ["mon", "sat"])
 def test_day_type_abbreviation_is_invalid(day: str) -> None:

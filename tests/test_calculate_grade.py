@@ -6,8 +6,8 @@ import pytest
 
 from testing_examples.discrete import calculate_grade
 
-
 # Schritt 1: Äquivalenzklassen, ein Repräsentant pro Klasse
+
 
 @pytest.mark.parametrize(
     ("score", "expected"),
@@ -28,7 +28,9 @@ def test_calculate_grade_invalid_class_raises(score: float) -> None:
     with pytest.raises(ValueError):
         calculate_grade(score)
 
+
 # Schritt 2: Grenzwerte, je knapp darunter / genau darauf / knapp darüber
+
 
 @pytest.mark.parametrize(
     ("score", "expected"),
@@ -65,6 +67,7 @@ def test_calculate_grade_boundary(score: float, expected: str) -> None:
 def test_calculate_grade_boundary_outside_range_raises(score: float) -> None:
     with pytest.raises(ValueError):
         calculate_grade(score)
+
 
 # Schritt 4: Sonderwerte
 

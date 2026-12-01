@@ -6,8 +6,8 @@ import pytest
 
 from testing_examples.discrete import classify_temperature
 
-
 # Schritt 1: Äquivalenzklassen, ein Repräsentant pro Klasse
+
 
 @pytest.mark.parametrize(
     ("temp", "expected"),
@@ -27,7 +27,9 @@ def test_classify_temperature_nan_raises() -> None:
     with pytest.raises(ValueError):
         classify_temperature(math.nan)
 
+
 # Schritt 2: Grenzwerte, je knapp darunter / genau darauf / knapp darüber
+
 
 @pytest.mark.parametrize(
     ("temp", "expected"),
@@ -53,7 +55,9 @@ def test_classify_temperature_nan_raises() -> None:
 def test_classify_temperature_boundary(temp: float, expected: str) -> None:
     assert classify_temperature(temp) == expected
 
+
 # Schritt 4: Sonderwerte
+
 
 def test_classify_temperature_negative_zero_is_cold() -> None:
     assert classify_temperature(-0.0) == "cold"
