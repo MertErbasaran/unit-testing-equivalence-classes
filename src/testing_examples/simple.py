@@ -63,7 +63,7 @@ def sign(x: float) -> int:
     """
     if math.isnan(x):
         raise ValueError("sign is undefined for nan")
-    if abs(x) < 1e-10:
+    if x == 0:
         return 0
     if x < 0:
         return -1
