@@ -1,14 +1,62 @@
 """Tests für discrete.py: calculate_grade, classify_temperature und day_type.
 
-Äquivalenzklassen, Grenzwerte und Sonderwerte.
+calculate_grade(score)
 
-Offene Fragen (im Docstring von day_type nicht festgelegt, daher nicht getestet):
-    - Was soll bei None passieren? Der Typ ist str, ein Fehler ist nicht dokumentiert.
-    - Gilt "Groß- und Kleinschreibung spielen keine Rolle" auch für Nicht-ASCII-Buchstaben,
-      z. B. "FRİDAY" mit türkischem İ? .lower() ergibt dann nicht "friday".
+Äquivalenzklassen
+    zu klein        score < 0              Repräsentant -10.0      erwartet ValueError
+    F               0 <= score < 60        Repräsentant 30.0       erwartet "F"
+    D               60 <= score < 70       Repräsentant 65.0       erwartet "D"
+    C               70 <= score < 80       Repräsentant 75.0       erwartet "C"
+    B               80 <= score < 90       Repräsentant 85.0       erwartet "B"
+    A               90 <= score <= 100     Repräsentant 95.0       erwartet "A"
+    zu groß         score > 100            Repräsentant 150.0      erwartet ValueError
+    nan             nan                    Repräsentant nan        erwartet ValueError
+
+Grenzen
+    0               -0.01 (ValueError), 0.0 und -0.0 (F), 0.01 (F)
+    60, 70, 80, 90  je x - 0.01, x, x + 0.01
+    100             99.99 (A), 100.0 (A), 100.01 (ValueError)
+    Extremwerte     5e-324 und sys.float_info.min (F), -5e-324 und sys.float_info.max (ValueError)
+    nicht endlich   inf und -inf (ValueError)
+
+classify_temperature(temp_celsius)
+
+Äquivalenzklassen
+    freezing        temp < 0               Repräsentant -5.0       erwartet "freezing"
+    cold            0 <= temp < 10         Repräsentant 5.0        erwartet "cold"
+    mild            10 <= temp < 20        Repräsentant 15.0       erwartet "mild"
+    warm            20 <= temp < 30        Repräsentant 25.0       erwartet "warm"
+    hot             temp >= 30             Repräsentant 35.0       erwartet "hot"
+    nan             nan                    Repräsentant nan        erwartet ValueError
+
+Grenzen
+    0               -0.01 (freezing), 0.0 und -0.0 (cold), 0.01 (cold)
+    10, 20, 30      je x - 0.01, x, x + 0.01
+    Extremwerte     5e-324 (cold), -5e-324 (freezing), sys.float_info.max (hot), -sys.float_info.max (freezing)
+    nicht endlich   inf (hot), -inf (freezing)
+
+day_type(day)
+
+Äquivalenzklassen
+    weekday         monday bis friday      Repräsentant "wednesday"    erwartet "weekday"
+    weekend         saturday, sunday       Repräsentant "sunday"       erwartet "weekend"
+    invalid         alles andere           Repräsentant "Montag"       erwartet "invalid"
+
+Grenzen
+    Wortlänge       "monda", "monday", "mondayy"
+    Schreibweise    "monday", "Monday", "MONDAY", "SaTuRdAy"
+    Leerzeichen     " monday", "monday ", " monday ", Tab und Zeilenumbruch am Ende (alle invalid)
+    leerer Text     "" (invalid)
+    Abkürzungen     "mon", "sat" (invalid)
+
+Offene Fragen
+    calculate_grade, classify_temperature: keine, der Docstring legt alle Sonderwerte fest.
+    day_type: Gilt "Groß- und Kleinschreibung spielen keine Rolle" auch für Nicht-ASCII-Buchstaben?
+        "FRİDAY" mit türkischem İ ergibt mit .lower() nicht "friday", sondern "invalid".
 """
 
 import math
+import sys
 
 import pytest
 
@@ -94,6 +142,17 @@ def test_calculate_grade_infinity_raises(score: float) -> None:
         calculate_grade(score)
 
 
+@pytest.mark.parametrize("score", [5e-324, sys.float_info.min])
+def test_calculate_grade_tiny_positive_is_f(score: float) -> None:
+    assert calculate_grade(score) == "F"
+
+
+@pytest.mark.parametrize("score", [-5e-324, sys.float_info.max])
+def test_calculate_grade_extreme_outside_range_raises(score: float) -> None:
+    with pytest.raises(ValueError):
+        calculate_grade(score)
+
+
 # =====================================================================
 # classify_temperature
 # =====================================================================
@@ -163,6 +222,19 @@ def test_classify_temperature_negative_zero_is_cold() -> None:
     ],
 )
 def test_classify_temperature_infinity(temp: float, expected: str) -> None:
+    assert classify_temperature(temp) == expected
+
+
+@pytest.mark.parametrize(
+    ("temp", "expected"),
+    [
+        (5e-324, "cold"),
+        (-5e-324, "freezing"),
+        (sys.float_info.max, "hot"),
+        (-sys.float_info.max, "freezing"),
+    ],
+)
+def test_classify_temperature_extreme_values(temp: float, expected: str) -> None:
     assert classify_temperature(temp) == expected
 
 
