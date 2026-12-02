@@ -43,7 +43,7 @@ def moving_average(values: list[float], window: int) -> list[float]:
         >>> moving_average([1.0, 2.0, 3.0, 4.0], 1)
         [1.0, 2.0, 3.0, 4.0]
     """
-    if window < 1 or window >= len(values):
+    if window < 1 or window > len(values):
         raise ValueError(f"window must be between 1 and {len(values)}, got {window}")
 
     return [sum(values[i : i + window]) / window for i in range(len(values) - window + 1)]
