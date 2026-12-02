@@ -78,7 +78,7 @@ def triangle_type(a: float, b: float, c: float) -> str:
     if not all(0 < side < math.inf for side in (a, b, c)):
         raise ValueError("All side lengths must be positive and finite")
 
-    if a + b < c or a + c < b or b + c < a:
+    if a + b <= c or a + c <= b or b + c <= a:  # Korrektur: <= statt <, bei Summe == dritte Seite kein Dreieck
         return "invalid"
 
     if a == b and b == c:
